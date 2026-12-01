@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Reception Queue</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF8F5; color: #2C2A29; }
+        h1, h2, .serif { font-family: 'Playfair Display', serif; }
+        .gold-gradient { background: linear-gradient(135deg, #C5A059 0%, #DFC180 100%); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- ================= GUEST VIEW ================= -->
+    <div id="guest-view" class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-[#EAE4D7] overflow-hidden hidden">
+        <div class="gold-gradient p-6 text-center text-white">
+            <p class="uppercase tracking-widest text-xs font-semibold opacity-90">Welcome to the Reception of</p>
+            <h1 class="text-3xl mt-1">Sarah & James</h1>
+            <p class="text-sm mt-1 opacity-90">Photo & Stage Greeting Queue</p>
+        </div>
+
+        <!-- Step 1: Join Form -->
+        <div id="join-section" class="p-6">
+            <div class="bg-[#FAF8F5] rounded-2xl p-4 mb-6 text-center border border-[#EAE4D7]">
+                <p class="text-xs uppercase tracking-wider text-gray-500">Currently on Stage</p>
+                <p id="guest-now-serving-preview" class="text-3xl font-bold text-[#C5A059] mt-1">#1</p>
+            </div>
+
+            <form id="join-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Family / Guest Name *</label>
+                    <input type="text" id="guest-name" required placeholder="e.g., The Sharma Family" 
+                        class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C5A059]">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Group Size</label>
+                    <select id="guest-size" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C5A059]">
+                        <option value="1-2 Guests">1 - 2 Guests</option>
+                        <option value="3-5 Guests">3 - 5 Guests</option>
+                        <option value="6+ Guests">6+ Guests (Large Family)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">WhatsApp / Mobile Number (Optional)</label>
+                    <input type="tel" id="guest-phone" placeholder="+91 98765 43210" 
+                        class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C5A059]">
+                    <p class="text-xs text-gray-400 mt-1">Used as backup if you close this screen.</p>
+                </div>
+                <button type="submit" class="w-full gold-gradient text-white font-semibold py-3.5 rounded-xl shadow-md hover:opacity-95 transition">
+                    Get Queue Number & Enable Alerts
+                </button>
+            </form>
+        </div>
+
+        <!-- Step 2: Live Ticket View -->
+        <div id="ticket-section" class="p-6 text-center hidden">
+            <div class="inline-block px-3 py-1 rounded-full bg-green-100 text-green-800 text-xs font-semibold mb-4">
+                ● Live Updates & Alerts Active
+            </div>
+            
+            <p class="text-sm text-gray-500">Your Queue Number</p>
+            <div id="my-number" class="text-6xl font-bold text-[#2C2A29] my-2">#--</div>
+            <p id="my-name" class="font-medium text-gray-700 mb-6"></p>
+
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="bg-[#FAF8F5] p-4 rounded-2xl border border-[#EAE4D7]">
+                    <p class="text-xs text-gray-500">Now Serving</p>
+                    <p id="ticket-now-serving" class="text-2xl font-bold text-[#C5A059] mt-1">#1</p>
+                </div>
+                <div class="bg-[#FAF8F5] p-4 rounded-2xl border border-[#EAE4D7]">
+                    <p class="text-xs text-gray-500">Groups Ahead</p>
+                    <p id="groups-ahead" class="text-2xl font-bold text-gray-800 mt-1">--</p>
+                </div>
+            </div>
+
+            <div id="status-banner" class="p-4 rounded-xl bg-blue-50 text-blue-800 text-sm mb-4">
+                Relax and enjoy the reception! We'll alert your phone when you are 3 numbers away.
+            </div>
+
+            <button onclick="testAlert()" class="text-xs text-gray-400 underline hover:text-gray-600">
+                Test Notification Sound & Vibration
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= ADMIN / COORDINATOR VIEW ================= -->
+    <div id="admin-view" class="w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-[#EAE4D7] overflow-hidden hidden">
+        <div class="bg-[#2C2A29] text-white p-6 flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl">Coordinator Queue Control</h1>
+                <p class="text-xs text-gray-400">Manage stage greetings & send WhatsApp/SMS nudges</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <p class="text-xs text-gray-400">Currently Serving</p>
+                    <p id="admin-now-serving" class="text-3xl font-bold text-[#DFC180]">#1</p>
+                </div>
+                <button onclick="advanceQueue()" class="gold-gradient text-white px-6 py-3 rounded-xl font-semibold shadow hover:opacity-95">
+                    Call Next Number →
+                </button>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 p-6">
+            <!-- Left Column: QR Code & Quick Add -->
+            <div class="space-y-6 border-r border-gray-100 pr-0 md:pr-6">
+                <div class="bg-[#FAF8F5] p-4 rounded-2xl border border-[#EAE4D7] text-center">
+                    <p class="text-sm font-semibold mb-2">Guest Scan QR Code</p>
+                    <div id="qrcode" class="flex justify-center my-3"></div>
+                    <p class="text-xs text-gray-500">Print or display at the entrance</p>
+                </div>
+
+                <div>
+                    <h3 class="font-semibold text-sm mb-2">Manual Walk-in Entry</h3>
+                    <input type="text" id="admin-add-name" placeholder="Guest Name" class="w-full px-3 py-2 text-sm border rounded-lg mb-2">
+                    <button onclick="adminAddGuest()" class="w-full bg-gray-800 text-white text-sm py-2 rounded-lg hover:bg-gray-700">
+                        + Add to Queue
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Active Queue List -->
+            <div class="md:col-span-2">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-semibold text-lg">Waiting List</h3>
+                    <button onclick="resetQueue()" class="text-xs text-red-500 hover:underline">Reset System</button>
+                </div>
+                <div id="queue-list" class="space-y-3 max-h-[500px] overflow-y-auto">
+                    <!-- Dynamic list items injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= STATE MANAGEMENT =================
+        // Note: In a multi-device setup, replace localStorage with Firebase Realtime Database or Supabase.
+        const STORAGE_KEY = 'wedding_queue_data_v1';
+        
+        let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+            nowServing: 1,
+            lastIssued: 0,
+            guests: [] // { number, name, size, phone, status: 'waiting'|'called'|'done' }
+        };
+
+        let myTicketNumber = localStorage.getItem('my_wedding_ticket');
+        let alertedApproaching = false;
+        let alertedTurn = false;
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            render();
+        }
+
+        // Listen for updates across tabs/windows
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) {
+                state = JSON.parse(e.newValue);
+                render();
+                checkPushNotifications();
+            }
+        });
+
+        // ================= INITIALIZATION =================
+        const urlParams = new URLSearchParams(window.location.search);
+        const isAdmin = urlParams.get('admin') === 'true';
+
+        if (isAdmin) {
+            document.getElementById('admin-view').classList.remove('hidden');
+            // Generate QR Code pointing to the guest URL
+            const guestUrl = window.location.origin + window.location.pathname;
+            new QRCode(document.getElementById("qrcode"), {
+                text: guestUrl,
+                width: 150,
+                height: 150,
+                colorDark : "#2C2A29",
+                colorLight : "#FAF8F5"
+            });
+        } else {
+            document.getElementById('guest-view').classList.remove('hidden');
+        }
+
+        // ================= GUEST ACTIONS =================
+        document.getElementById('join-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Request Browser Push Notification Permission
+            if ("Notification" in window && Notification.permission !== "granted") {
+                await Notification.requestPermission();
+            }
+
+            const name = document.getElementById('guest-name').value;
+            const size = document.getElementById('guest-size').value;
+            const phone = document.getElementById('guest-phone').value;
+
+            state.lastIssued += 1;
+            const newGuest = {
+                number: state.lastIssued,
+                name,
+                size,
+                phone,
+                status: 'waiting'
+            };
+
+            state.guests.push(newGuest);
+            myTicketNumber = newGuest.number;
+            localStorage.setItem('my_wedding_ticket', myTicketNumber);
+            
+            saveState();
+        });
+
+        function checkPushNotifications() {
+            if (isAdmin || !myTicketNumber) return;
+            const ticket = parseInt(myTicketNumber);
+            const diff = ticket - state.nowServing;
+
+            // 3 Groups Away Alert
+            if (diff <= 3 && diff > 0 && !alertedApproaching) {
+                alertedApproaching = true;
+                triggerAlert(
+                    "Get Ready! Your Turn is Approaching",
+                    `You are #${ticket}. Currently serving #${state.nowServing}. Please head toward the stage area!`
+                );
+            }
+
+            // Your Turn Alert
+            if (diff === 0 && !alertedTurn) {
+                alertedTurn = true;
+                triggerAlert(
+                    "It's Your Turn! 🎉",
+                    `Queue #${ticket}, please step up to the stage for photos with Sarah & James!`
+                );
+            }
+        }
+
+        function triggerAlert(title, body) {
+            // 1. Vibrate phone if supported
+            if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 500]);
+            
+            // 2. Play pleasant chime using Web Audio API
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15); // A5
+                osc.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.4);
+            } catch(e) {}
+
+            // 3. System Push Notification
+            if ("Notification" in window && Notification.permission === "granted") {
+                new Notification(title, { body });
+            }
+        }
+
+        function testAlert() {
+            Notification.requestPermission().then(() => {
+                triggerAlert("Test Wedding Alert", "Notifications and sound are working properly!");
+            });
+        }
+
+        // ================= ADMIN ACTIONS =================
+        function advanceQueue() {
+            if (state.nowServing <= state.lastIssued) {
+                state.nowServing += 1;
+                saveState();
+            }
+        }
+
+        function adminAddGuest() {
+            const nameInput = document.getElementById('admin-add-name');
+            if (!nameInput.value.trim()) return;
+            state.lastIssued += 1;
+            state.guests.push({
+                number: state.lastIssued,
+                name: nameInput.value.trim(),
+                size: 'Walk-in',
+                phone: '',
+                status: 'waiting'
+            });
+            nameInput.value = '';
+            saveState();
+        }
+
+        function sendWhatsAppNudge(phone, name, number) {
+            const cleanPhone = phone.replace(/[^0-9]/g, '');
+            const text = encodeURIComponent(`Hi ${name}! Your wedding reception queue number (#${number}) is coming up soon (Currently serving #${state.nowServing}). Please make your way near the stage!`);
+            window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank');
+        }
+
+        function resetQueue() {
+            if (confirm("Are you sure you want to reset all numbers to #1?")) {
+                state = { nowServing: 1, lastIssued: 0, guests: [] };
+                localStorage.removeItem('my_wedding_ticket');
+                saveState();
+            }
+        }
+
+        // ================= UI RENDERING =================
+        function render() {
+            // Update Guest View
+            document.getElementById('guest-now-serving-preview').innerText = `#${state.nowServing}`;
+            
+            if (myTicketNumber) {
+                const myGuest = state.guests.find(g => g.number == myTicketNumber);
+                if (myGuest) {
+                    document.getElementById('join-section').classList.add('hidden');
+                    document.getElementById('ticket-section').classList.remove('hidden');
+                    
+                    document.getElementById('my-number').innerText = `#${myGuest.number}`;
+                    document.getElementById('my-name').innerText = `${myGuest.name} (${myGuest.size})`;
+                    document.getElementById('ticket-now-serving').innerText = `#${state.nowServing}`;
+                    
+                    const ahead = myGuest.number - state.nowServing;
+                    const banner = document.getElementById('status-banner');
+
+                    if (ahead > 3) {
+                        document.getElementById('groups-ahead').innerText = ahead;
+                        banner.className = "p-4 rounded-xl bg-blue-50 text-blue-800 text-sm mb-4";
+                        banner.innerText = "Relax and enjoy the reception! We'll alert your phone when you are 3 numbers away.";
+                    } else if (ahead > 0) {
+                        document.getElementById('groups-ahead').innerText = ahead;
+                        banner.className = "p-4 rounded-xl bg-amber-100 text-amber-900 font-semibold text-sm mb-4 animate-pulse";
+                        banner.innerText = `⚠️ Almost your turn! Only ${ahead} group(s) ahead. Please head toward the stage.`;
+                    } else if (ahead === 0) {
+                        document.getElementById('groups-ahead').innerText = "0 (NOW)";
+                        banner.className = "p-4 rounded-xl bg-green-100 text-green-900 font-bold text-sm mb-4";
+                        banner.innerText = "🎉 It's your turn! Please proceed to the stage.";
+                    } else {
+                        document.getElementById('groups-ahead').innerText = "Completed";
+                        banner.className = "p-4 rounded-xl bg-gray-100 text-gray-600 text-sm mb-4";
+                        banner.innerText = "Thank you for celebrating with us!";
+                    }
+                }
+            }
+
+            // Update Admin View
+            document.getElementById('admin-now-serving').innerText = `#${state.nowServing}`;
+            const listEl = document.getElementById('queue-list');
+            listEl.innerHTML = '';
+
+            state.guests.forEach(guest => {
+                const isPast = guest.number < state.nowServing;
+                const isCurrent = guest.number === state.nowServing;
+                
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl border flex items-center justify-between ${
+                    isCurrent ? 'bg-amber-50 border-[#C5A059]' : 
+                    isPast ? 'bg-gray-50 border-gray-100 opacity-50' : 'bg-white border-gray-200'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <span class="text-xl font-bold ${isCurrent ? 'text-[#C5A059]' : 'text-gray-700'}">#${guest.number}</span>
+                        <div>
+                            <p class="font-semibold text-gray-800">${guest.name}</p>
+                            <p class="text-xs text-gray-500">${guest.size} ${guest.phone ? '• ' + guest.phone : ''}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        ${guest.phone && !isPast ? `
+                            <button onclick="sendWhatsAppNudge('${guest.phone}', '${guest.name}', ${guest.number})" 
+                                class="px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700">
+                                WhatsApp Alert
+                            </button>
+                        ` : ''}
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${
+                            isCurrent ? 'bg-[#C5A059] text-white' : 
+                            isPast ? 'bg-gray-200 text-gray-600' : 'bg-blue-50 text-blue-700'
+                        }">
+                            ${isCurrent ? 'On Stage' : isPast ? 'Done' : 'Waiting'}
+                        </span>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
